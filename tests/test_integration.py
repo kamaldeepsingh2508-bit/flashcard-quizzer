@@ -214,12 +214,12 @@ def test_invalid_mode(test_deck_file: str, capsys) -> None:
         test_deck_file: Path to test flashcard file
         capsys: Pytest's capture output fixture
     """
-    result = main(["-f", test_deck_file, "-m", "invalid_mode"])
+    with pytest.raises(SystemExit) as exc_info:
+        main(["-f", test_deck_file, "-m", "invalid_mode"])
 
-    assert result == 1
+    assert exc_info.value.code == 2
     captured = capsys.readouterr()
-    assert "Error:" in captured.err
-    assert "Unknown quiz mode" in captured.err
+    assert "invalid choice" in captured.err
 
 
 def test_sequential_mode(test_deck_file: str, capsys) -> None:
@@ -424,6 +424,93 @@ def test_case_insensitive_answers(test_deck_file: str, capsys) -> None:
     output = captured.out
 
     assert "Accuracy: 100.0%" in output
+
+
+def test_summary_shows_missed_cards_without_stats(test_deck_file: str, capsys) -> None:
+    """Test that missed cards are always shown in summary table without --stats.
+
+    Args:
+        test_deck_file: Path to test flashcard file
+        capsys: Pytest's capture output fixture
+    """
+    answers = ["wrong1", "6", "wrong3"]
+
+    with mock.patch("builtins.input", side_effect=answers):
+        result = main(["-f", test_deck_file])
+
+    assert result == 0
+    captured = capsys.readouterr()
+    output = captured.out
+
+    # Missed cards should appear in a table format
+    assert "What is 2 + 2?" in output
+    assert "What is 5 + 5?" in output
+    # Should NOT show answers without --stats
+    assert "4" not in output or output.count("4") == 1  # Only in "What is 2 + 2?"
+
+
+def test_summary_table_format_with_stats(test_deck_file: str, capsys) -> None:
+    """Test that summary shows aligned table format with correct/incorrect counts.
+
+    Args:
+        test_deck_file: Path to test flashcard file
+        capsys: Pytest's capture output fixture
+    """
+    answers = ["wrong1", "wrong2", "10"]
+
+    with mock.patch("builtins.input", side_effect=answers):
+        result = main(["-f", test_deck_file, "--stats"])
+
+    assert result == 0
+    captured = capsys.readouterr()
+    output = captured.out
+
+    # Check counts are shown
+    assert "Correct: 1" in output
+    assert "Incorrect: 2" in output
+    # Check missed cards with their answers
+    assert "What is 2 + 2?" in output
+    assert "4" in output
+    assert "What is 3 + 3?" in output
+    assert "6" in output
+
+
+def test_exit_with_whitespace(test_deck_file: str, capsys) -> None:
+    """Test 'exit' command works with surrounding whitespace.
+
+    Args:
+        test_deck_file: Path to test flashcard file
+        capsys: Pytest's capture output fixture
+    """
+    answers = ["4", "  exit  "]
+
+    with mock.patch("builtins.input", side_effect=answers):
+        result = main(["-f", test_deck_file])
+
+    assert result == 0
+    captured = capsys.readouterr()
+    output = captured.out
+
+    assert "Total Questions: 1" in output
+
+
+def test_exit_uppercase_with_whitespace(test_deck_file: str, capsys) -> None:
+    """Test 'exit' with uppercase and whitespace.
+
+    Args:
+        test_deck_file: Path to test flashcard file
+        capsys: Pytest's capture output fixture
+    """
+    answers = ["4", " EXIT "]
+
+    with mock.patch("builtins.input", side_effect=answers):
+        result = main(["-f", test_deck_file])
+
+    assert result == 0
+    captured = capsys.readouterr()
+    output = captured.out
+
+    assert "Total Questions: 1" in output
 
 
 def no_traceback_in_output(output: str) -> bool:

@@ -1,0 +1,27 @@
+============================= test session starts ==============================
+platform linux -- Python 3.10.14, pytest-9.2.0, pluggy-1.7.0
+rootdir: /voc/work/project/starter
+plugins: cov-7.1.0, platformdirs-4.12.4, anyio-4.10.0, langsmith-0.4.27, typeguard-4.3.0, Faker-25.2.0
+collected 98 items
+
+tests/test_flashcard_loader.py .................................         [ 33%]
+tests/test_integration.py .......................                        [ 57%]
+tests/test_quiz_modes.py ..........................................      [100%]
+
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.10.14-final-0 _______________
+
+Name                             Stmts   Miss  Cover   Missing
+--------------------------------------------------------------
+main.py                             26      1    96%   65
+tests/__init__.py                    0      0   100%
+tests/test_flashcard_loader.py     202      0   100%
+tests/test_integration.py          236      0   100%
+tests/test_quiz_modes.py           374      0   100%
+utils/__init__.py                    0      0   100%
+utils/file_handler.py               57      0   100%
+utils/quiz_engine.py               138      2    99%   90, 141
+utils/ui.py                         72      3    96%   43, 151-152
+--------------------------------------------------------------
+TOTAL                             1105      6    99%
+============================== 98 passed in 1.06s ==============================

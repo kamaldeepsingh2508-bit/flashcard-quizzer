@@ -8,10 +8,9 @@ from utils.file_handler import FlashcardLoadError, load_flashcards
 from utils.quiz_engine import QuizModeFactory, QuizSession
 from utils.ui import (
     ColorCodes,
-    read_answer,
+    run_quiz,
     should_use_colors,
-    show_card,
-    show_feedback,
+    show_error,
     show_summary,
 )
 
@@ -25,6 +24,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     Returns:
         Exit code: 0 for success, 1 for file load error
     """
+    available_modes = QuizModeFactory.available_modes()
     parser = argparse.ArgumentParser(
         description="Quiz yourself with flashcards in different modes"
     )
@@ -35,7 +35,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         "-m",
         "--mode",
         default="sequential",
-        help="Quiz mode: sequential, random, or adaptive (default: sequential)",
+        choices=available_modes,
+        type=str.lower,
+        help="Quiz mode (default: sequential)",
     )
     parser.add_argument(
         "--stats", action="store_true", help="Show detailed statistics at end of quiz"
@@ -46,43 +48,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         flashcards = load_flashcards(args.file)
     except FlashcardLoadError as e:
-        print(f"Error: {e}", file=sys.stderr)
+        show_error(str(e))
         return 1
 
-    try:
-        mode = QuizModeFactory.create(args.mode, flashcards)
-    except ValueError as e:
-        print(f"Error: {e}", file=sys.stderr)
-        return 1
+    mode = QuizModeFactory.create(args.mode, flashcards)
 
     colors = ColorCodes(enabled=should_use_colors())
     session = QuizSession(mode)
 
-    try:
-        while True:
-            card = session.next_card()
-            if card is None:
-                break
-
-            show_card(card)
-
-            try:
-                answer = read_answer()
-            except (KeyboardInterrupt, EOFError):
-                answer = None
-
-            if answer is None:
-                break
-
-            correct = session.submit_answer(answer)
-            show_feedback(correct, card, colors)
-            print()
-
-    except KeyboardInterrupt:
-        pass
-    except EOFError:
-        pass
-
+    run_quiz(session, colors)
     show_summary(session.stats, args.stats, colors)
     return 0
 
