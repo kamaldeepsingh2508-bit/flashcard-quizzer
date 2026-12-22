@@ -74,19 +74,24 @@ Sequential mode with 3 correct answers and 2 incorrect, then exit:
 
 ```
 Question: API
-Your answer: Correct!
+Your answer: Application Programming Interface
+Correct!
 
 Question: CDN
-Your answer: Correct!
+Your answer: Content Delivery Network
+Correct!
 
 Question: CPU
-Your answer: Incorrect. The answer is: Central Processing Unit
+Your answer: processor
+Incorrect. The answer is: Central Processing Unit
 
 Question: DNS
-Your answer: Correct!
+Your answer: Domain Name System
+Correct!
 
 Question: HTTP
-Your answer: Incorrect. The answer is: Hypertext Transfer Protocol
+Your answer: web
+Incorrect. The answer is: Hypertext Transfer Protocol
 
 Question: IP
 Your answer: exit
@@ -100,19 +105,6 @@ Missed Terms: 2
 Missed Terms:
   - CPU
   - HTTP
-```
-
-With `--stats` flag, the summary also includes correct/incorrect counts and full Q&A for missed cards:
-
-```
-Correct: 3
-Incorrect: 2
-
-Missed Cards:
-  Q: CPU
-  A: Central Processing Unit
-  Q: HTTP
-  A: Hypertext Transfer Protocol
 ```
 
 ## Deck Formats
